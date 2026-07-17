@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local environment and database data ###
+.env
+.env.*
+!.env.example
+postgres-data/
+*.log
