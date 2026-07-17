@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Books · Library</title>
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-content">
+        <a class="brand" th:href="@{/books}">Library</a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a class="nav-link nav-link--active" th:href="@{/books}">Books</a>
+            <a class="nav-link" th:href="@{/swagger-ui.html}">API docs</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container page-content">
+    <div class="alert alert--success" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Catalogue</p>
+            <h1>Books</h1>
+            <p class="subtitle">Browse and manage the books in your library.</p>
+        </div>
+        <a class="button button--primary" th:href="@{/books/new}">New book</a>
+    </section>
+
+    <section class="card filter-card" aria-label="Book list controls">
+        <form class="filters" method="get" th:action="@{/books}">
+            <input type="hidden" name="page" value="0">
+            <label>
+                <span>Sort by</span>
+                <select name="sortBy">
+                    <option value="title" th:selected="${sortBy == 'title'}">Title</option>
+                    <option value="author" th:selected="${sortBy == 'author'}">Author</option>
+                    <option value="publishedYear" th:selected="${sortBy == 'publishedYear'}">Published year</option>
+                    <option value="isbn" th:selected="${sortBy == 'isbn'}">ISBN</option>
+                    <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+                </select>
+            </label>
+            <label>
+                <span>Direction</span>
+                <select name="sortDirection">
+                    <option value="asc" th:selected="${sortDirection == 'asc'}">Ascending</option>
+                    <option value="desc" th:selected="${sortDirection == 'desc'}">Descending</option>
+                </select>
+            </label>
+            <label>
+                <span>Per page</span>
+                <select name="size">
+                    <option value="5" th:selected="${books.size == 5}">5</option>
+                    <option value="10" th:selected="${books.size == 10}">10</option>
+                    <option value="20" th:selected="${books.size == 20}">20</option>
+                    <option value="50" th:selected="${books.size == 50}">50</option>
+                </select>
+            </label>
+            <button class="button button--secondary" type="submit">Apply</button>
+        </form>
+    </section>
+
+    <section class="card table-card" th:if="${!books.content.isEmpty()}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Year</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="book : ${books.content}">
+                    <td data-label="Title">
+                        <a class="book-link" th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Book title</a>
+                    </td>
+                    <td data-label="Author" th:text="${book.author}">Author</td>
+                    <td data-label="ISBN" class="monospace" th:text="${book.isbn}">ISBN</td>
+                    <td data-label="Year" th:text="${book.publishedYear}">Year</td>
+                    <td class="table-action">
+                        <a class="text-link" th:href="@{/books/{id}(id=${book.id})}">View</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <p>
+                <span th:text="${books.totalElements}">0</span>
+                <span th:text="${books.totalElements == 1 ? 'book' : 'books'}">books</span>
+            </p>
+            <div class="pagination-controls">
+                <a class="button button--secondary button--small"
+                   th:if="${!books.first}"
+                   th:href="@{/books(page=${books.page - 1},size=${books.size},sortBy=${sortBy},sortDirection=${sortDirection})}">Previous</a>
+                <span class="button button--secondary button--small button--disabled" th:if="${books.first}">Previous</span>
+                <span class="page-indicator">
+                    Page <strong th:text="${books.page + 1}">1</strong>
+                    of <strong th:text="${books.totalPages}">1</strong>
+                </span>
+                <a class="button button--secondary button--small"
+                   th:if="${!books.last}"
+                   th:href="@{/books(page=${books.page + 1},size=${books.size},sortBy=${sortBy},sortDirection=${sortDirection})}">Next</a>
+                <span class="button button--secondary button--small button--disabled" th:if="${books.last}">Next</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card empty-state" th:if="${books.content.isEmpty()}">
+        <div class="empty-icon" aria-hidden="true">B</div>
+        <h2>No books yet</h2>
+        <p>Create the first book to start building the catalogue.</p>
+        <a class="button button--primary" th:href="@{/books/new}">Create first book</a>
+    </section>
+</main>
+</body>
+</html>

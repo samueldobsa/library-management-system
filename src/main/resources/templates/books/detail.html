@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${book.title + ' · Library'}">Book detail · Library</title>
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-content">
+        <a class="brand" th:href="@{/books}">Library</a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a class="nav-link nav-link--active" th:href="@{/books}">Books</a>
+            <a class="nav-link" th:href="@{/swagger-ui.html}">API docs</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container page-content">
+    <div class="alert alert--success" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <a class="back-link" th:href="@{/books}">← Back to books</a>
+
+    <section class="detail-header">
+        <div>
+            <p class="eyebrow">Book detail</p>
+            <h1 th:text="${book.title}">Book title</h1>
+            <p class="subtitle" th:text="${'by ' + book.author}">by Author</p>
+        </div>
+        <div class="button-group">
+            <a class="button button--secondary" th:href="@{/books/{id}/edit(id=${book.id})}">Edit</a>
+            <form method="post" th:action="@{/books/{id}/delete(id=${book.id})}">
+                <button class="button button--danger" type="submit">Delete</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card metadata-card" aria-label="Book information">
+        <dl class="metadata-grid">
+            <div>
+                <dt>Author</dt>
+                <dd th:text="${book.author}">Author</dd>
+            </div>
+            <div>
+                <dt>Published</dt>
+                <dd th:text="${book.publishedYear}">Year</dd>
+            </div>
+            <div>
+                <dt>ISBN</dt>
+                <dd class="monospace" th:text="${book.isbn}">ISBN</dd>
+            </div>
+            <div>
+                <dt>Total copies</dt>
+                <dd th:text="${book.copies.size()}">0</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="section-heading">
+        <div>
+            <h2>Physical copies</h2>
+            <p>Track which copies are currently available.</p>
+        </div>
+        <form method="post" th:action="@{/books/{id}/copies(id=${book.id})}">
+            <button class="button button--primary" type="submit">Add copy</button>
+        </form>
+    </section>
+
+    <section class="card table-card" th:if="${!book.copies.isEmpty()}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Copy ID</th>
+                    <th>Status</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="copy : ${book.copies}">
+                    <td data-label="Copy ID" class="monospace" th:text="${'#' + copy.id}">#1</td>
+                    <td data-label="Status">
+                        <span class="badge"
+                              th:classappend="${copy.available} ? 'badge--available' : 'badge--unavailable'"
+                              th:text="${copy.available ? 'Available' : 'Unavailable'}">Available</span>
+                    </td>
+                    <td class="table-action">
+                        <form method="post"
+                              th:action="@{/books/{bookId}/copies/{copyId}/availability(bookId=${book.id},copyId=${copy.id})}">
+                            <input type="hidden" name="available" th:value="${!copy.available}">
+                            <button class="button button--secondary button--small" type="submit"
+                                    th:text="${copy.available ? 'Mark unavailable' : 'Mark available'}">Change</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card empty-state empty-state--compact" th:if="${book.copies.isEmpty()}">
+        <h3>No physical copies</h3>
+        <p>Add the first copy of this book to track its availability.</p>
+    </section>
+</main>
+</body>
+</html>

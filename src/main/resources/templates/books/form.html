@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${editing ? 'Edit book · Library' : 'New book · Library'}">Book form · Library</title>
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-content">
+        <a class="brand" th:href="@{/books}">Library</a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a class="nav-link nav-link--active" th:href="@{/books}">Books</a>
+            <a class="nav-link" th:href="@{/swagger-ui.html}">API docs</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container page-content page-content--narrow">
+    <a class="back-link" th:href="${editing} ? @{/books/{id}(id=${bookId})} : @{/books}">← Cancel and go back</a>
+
+    <section class="page-heading form-heading">
+        <div>
+            <p class="eyebrow" th:text="${editing ? 'Update catalogue' : 'Add to catalogue'}">Book form</p>
+            <h1 th:text="${editing ? 'Edit book' : 'New book'}">New book</h1>
+            <p class="subtitle" th:text="${editing ? 'Update the bibliographic information below.' : 'Enter the bibliographic information for the new book.'}">Form description</p>
+        </div>
+    </section>
+
+    <section class="card form-card">
+        <form th:action="${editing} ? @{/books/{id}(id=${bookId})} : @{/books}"
+              th:object="${bookForm}" method="post">
+            <div class="alert alert--error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Validation error</p>
+            </div>
+
+            <div class="form-field">
+                <label for="title">Title</label>
+                <input id="title" type="text" th:field="*{title}" th:errorclass="input--error"
+                       maxlength="200" required autofocus>
+                <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</p>
+            </div>
+
+            <div class="form-field">
+                <label for="author">Author</label>
+                <input id="author" type="text" th:field="*{author}" th:errorclass="input--error"
+                       maxlength="200" required autocomplete="name">
+                <p class="field-error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}">Author error</p>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="isbn">ISBN</label>
+                    <input id="isbn" type="text" th:field="*{isbn}" th:errorclass="input--error"
+                           maxlength="32" required inputmode="numeric" aria-describedby="isbn-hint">
+                    <p class="field-hint" id="isbn-hint">ISBN-10 or ISBN-13, with or without hyphens.</p>
+                    <p class="field-error" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}">ISBN error</p>
+                </div>
+
+                <div class="form-field">
+                    <label for="publishedYear">Published year</label>
+                    <input id="publishedYear" type="number" th:field="*{publishedYear}"
+                           th:errorclass="input--error" min="1" required inputmode="numeric">
+                    <p class="field-error" th:if="${#fields.hasErrors('publishedYear')}"
+                       th:errors="*{publishedYear}">Published year error</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="button button--secondary"
+                   th:href="${editing} ? @{/books/{id}(id=${bookId})} : @{/books}">Cancel</a>
+                <button class="button button--primary" type="submit"
+                        th:text="${editing ? 'Save changes' : 'Create book'}">Save</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
