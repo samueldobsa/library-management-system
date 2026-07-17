@@ -1,6 +1,6 @@
 # Simple Library Management System
 
-A small Spring Boot REST API for managing books and their physical copies. The project is intentionally kept compact: controllers expose DTOs, services contain the business rules, Spring Data JPA handles persistence, and Flyway owns the PostgreSQL schema.
+A small Spring Boot application for managing books and their physical copies through both a REST API and a server-rendered web interface. The project is intentionally kept compact: REST controllers expose DTOs, the MVC controller renders Thymeleaf views, services contain the shared business rules, Spring Data JPA handles persistence, and Flyway owns the PostgreSQL schema.
 
 ## Features
 
@@ -12,13 +12,15 @@ A small Spring Boot REST API for managing books and their physical copies. The p
 - Input validation and consistent JSON error responses
 - PostgreSQL schema managed by Flyway
 - Swagger UI and generated OpenAPI documentation
-- Unit tests for services and isolated MockMvc tests for controllers
+- Responsive server-rendered Thymeleaf frontend
+- Unit tests for services and isolated MockMvc tests for REST and MVC controllers
 
 ## Technology stack
 
 - Java 21
 - Spring Boot 4.1
 - Spring Web MVC
+- Thymeleaf
 - Spring Data JPA and Hibernate
 - Bean Validation
 - PostgreSQL 17
@@ -49,6 +51,7 @@ Docker Compose waits for PostgreSQL through its healthcheck. During application 
 
 The application is then available at:
 
+- Web interface: `http://localhost:8080/books`
 - API base URL: `http://localhost:8080/api/books`
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
@@ -100,6 +103,24 @@ docker compose up -d
 ```
 
 When overriding `DB_NAME` or `DB_PORT`, set `DB_URL` to the matching database name or port. Docker Compose automatically reads a local `.env` file; the application itself reads operating-system environment variables. Local `.env` files are ignored by Git.
+
+## Web interface
+
+The Thymeleaf frontend uses the same `BookService` and `BookCopyService` as the REST API. It does not make HTTP calls back to the application and does not duplicate business rules.
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/books` | Paginated and sortable book catalogue |
+| `GET` | `/books/new` | New book form |
+| `POST` | `/books` | Create a book |
+| `GET` | `/books/{id}` | Book detail and physical copies |
+| `GET` | `/books/{id}/edit` | Edit book form |
+| `POST` | `/books/{id}` | Save book changes |
+| `POST` | `/books/{id}/delete` | Delete a book |
+| `POST` | `/books/{id}/copies` | Add an available copy |
+| `POST` | `/books/{bookId}/copies/{copyId}/availability` | Change copy availability |
+
+Validation errors and duplicate title/ISBN conflicts are displayed directly in the form next to the relevant field. Successful form actions use redirects and a short confirmation message, preventing accidental duplicate form submissions on browser refresh.
 
 ## REST API
 
@@ -210,14 +231,15 @@ The current-year rule and ISBN checksum are enforced in application validation. 
 - The pagination bonus is implemented directly on `GET /api/books`, so that endpoint returns a page object rather than a bare JSON array.
 - The detail repository query fetches copies with an entity graph, avoiding lazy-loading/N+1 issues after Open Session in View is disabled.
 - Entities are never returned by controllers, preventing persistence details and cyclic relationships from leaking into JSON.
-- No security or frontend was added because neither is required for the core assignment.
+- No security was added because authentication and authorization are outside the assignment scope.
+- The optional frontend is implemented with server-rendered Thymeleaf and plain responsive CSS; it has no JavaScript framework or frontend build system.
 
 ## Project structure
 
 ```text
 src/main/java/.../
 ├── config          OpenAPI configuration
-├── controller      REST endpoints
+├── controller      REST endpoints and a separate MVC view controller
 ├── dto             Request and response contracts
 ├── entity          JPA entities
 ├── exception       API exceptions and global error handling
@@ -225,4 +247,8 @@ src/main/java/.../
 ├── repository      Spring Data repositories
 ├── service         Business logic and transactions
 └── validation      ISBN, year, and partial-update validation
+
+src/main/resources/
+├── templates       Thymeleaf book list, detail, form, and error views
+└── static/css      Responsive frontend styles
 ```
